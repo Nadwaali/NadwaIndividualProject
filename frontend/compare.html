@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Your Views</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: url("https://images.unsplash.com/photo-1529655683826-aba9b3e77383") no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 20, 10, 0.7);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.96);
+            padding: 28px;
+            border-radius: 16px;
+        }
+
+        h1 {
+            color: #1e140a;
+        }
+
+        .disclaimer {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            background: #c2a56b;
+        }
+
+        .secondary-button {
+            background: #e5e7eb;
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #f9fafb;
+        }
+
+        .result-party {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #92400e;
+
+        }
+        .labour { color: #d50000; }
+        .conservative { color: #1e3a8a; }
+        .green { color: #15803d; }
+        .libdem { color: #f59e0b; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+
+        <h1>Compare Your Views</h1>
+
+        <div class="disclaimer">
+            This result is based on a small number of broad policy questions and is intended only as a simple educational comparison.
+            </p>
+            <p class="small-note">
+                For a fuller and more accurate comparison, read the official manifesto and policy pages of each party.
+            </p>
+        </div>
+
+        <div id="quizSection">
+
+            <div class="question">
+                <h3>1. Which should be the bigger priority?</h3>
+                <label><input type="radio" name="q1" value="public_services"> Greater investment in public services</label>
+                <label><input type="radio" name="q1" value="lower_tax"> Lower taxes and spending</label>
+                <label><input type="radio" name="q1" value="balanced"> A balance</label>
+            </div>
+
+            <div class="question">
+                <h3>2. What should the UK prioritise on climate?</h3>
+                <label><input type="radio" name="q2" value="rapid_green"> Rapid climate action</label>
+                <label><input type="radio" name="q2" value="gradual"> Slower change</label>
+                <label><input type="radio" name="q2" value="reform"> Climate + reform</label>
+            </div>
+
+            <div class="question">
+                <h3>3. Which approach fits you?</h3>
+                <label><input type="radio" name="q3" value="fairness"> Fairness & reform</label>
+                <label><input type="radio" name="q3" value="market"> Market & individual responsibility</label>
+                <label><input type="radio" name="q3" value="green"> Local & environmental focus</label>
+            </div>
+
+        </div>
+
+        <div class="button-row">
+            <button class="secondary-button" onclick="goMenu()">Back</button>
+            <div>
+                <button class="secondary-button" onclick="clearQuiz()">Clear</button>
+                <button onclick="calculateResult()">See Result</button>
+            </div>
+        </div>
+
+        <div id="resultBox" class="result-box"></div>
+
+    </div>
+</div>
+
+<script>
+    function goMenu() {
+        window.location.href = "menu.html";
+    }
+
+    function clearQuiz() {
+        document.querySelectorAll('input[type="radio"]').forEach(i => i.checked = false);
+        document.getElementById("quizSection").style.display = "block";
+        document.getElementById("resultBox").style.display = "none";
+    }
+    function calculateResult() {
+        const q1 = document.querySelector('input[name="q1"]:checked');
+        const q2 = document.querySelector('input[name="q2"]:checked');
+        const q3 = document.querySelector('input[name="q3"]:checked');
+
+        const resultBox = document.getElementById("resultBox");
+
+        if (!q1 || !q2 || !q3) {
+            resultBox.style.display = "block";
+            resultBox.innerHTML = "Please answer all questions.";
+            return;
+        }
+
+        let scores = {
+            Labour: 0,
+            Conservative: 0,
+            "Liberal Democrat": 0,
+            Green: 0
+        };
+
+        // Question 1 scoring
+        if (q1.value === "public_services") {
+            scores.Labour += 2;
+            scores["Liberal Democrat"] += 1;
+        }
+        if (q1.value === "lower_tax") {
+            scores.Conservative += 2;
+        }
+        if (q1.value === "balanced") {
+            scores["Liberal Democrat"] += 2;
+            scores.Labour += 1;
+        }
+
+        // Question 2 scoring
+        if (q2.value === "rapid_green") {
+            scores.Green += 2;
+            scores["Liberal Democrat"] += 1;
+        }
+        if (q2.value === "gradual") {
+            scores.Conservative += 2;
+        }
+        if (q2.value === "reform") {
+            scores.Green += 1;
+            scores["Liberal Democrat"] += 1;
+            scores.Labour += 1;
+        }
+
+        // Question 3 scoring
+        if (q3.value === "fairness") {
+            scores.Labour += 2;
+            scores["Liberal Democrat"] += 1;
+        }
+        if (q3.value === "market") {
+            scores.Conservative += 2;
+        }
+        if (q3.value === "green") {
+            scores.Green += 2;
+            scores["Liberal Democrat"] += 1;
+        }
+
+        let result = Object.keys(scores).reduce((a, b) =>
+            scores[a] > scores[b] ? a : b
+        );
+
+        let partyClass = "";
+
+        if (result === "Labour") partyClass = "labour";
+        if (result === "Conservative") partyClass = "conservative";
+        if (result === "Green") partyClass = "green";
+        if (result === "Liberal Democrat") partyClass = "libdem";
+
+        document.getElementById("quizSection").style.display = "none";
+
+        resultBox.style.display = "block";
+        resultBox.innerHTML = `
+        <h2>Your Match</h2>
+        <p class="result-party ${partyClass}">${result}</p>
+        <p>This is a simplified educational result based on your answers.</p>
+        <p><strong>Disclaimer:</strong> This is not 100% reliable and is only a quick way to show which party you may align with.</p>
+    `;
+    }
+
+
+</script>
+
+</body>
+</html>
