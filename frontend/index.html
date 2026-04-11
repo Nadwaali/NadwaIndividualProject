@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GetIntoPolitics</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: white;
+            height: 100vh;
+
+            /* Background image */
+            background: url("https://images.unsplash.com/photo-1529655683826-aba9b3e77383") no-repeat center center/cover;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+
+            position: relative; /* IMPORTANT */
+        }
+
+        /* Overlay */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 20, 10, 0.7);
+            z-index: 1; /* BELOW content */
+        }
+
+        .container {
+            position: relative;
+            z-index: 2; /* ABOVE overlay */
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        button {
+            padding: 16px 28px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            background: #c2a56b;
+            color: #1e1e1e;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #a88a4d;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>GetIntoPolitics</h1>
+    <p>
+        Learn about UK politics in a simple, interactive way.
+        Discover your MP, explore political data, and test your views.
+    </p>
+
+    <button onclick="startApp()">Start Learning</button>
+</div>
+
+<script>
+    function startApp() {
+        window.location.href = "menu.html";
+    }
+</script>
+</body>
+</html>
