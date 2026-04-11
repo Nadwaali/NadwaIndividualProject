@@ -53,6 +53,7 @@
         p {
             margin-bottom: 20px;
             color: #4b5563;
+            line-height: 1.5;
         }
 
         .menu {
@@ -70,13 +71,14 @@
             background: #c2a56b;
             color: #1e1e1e;
             cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
         }
 
         button:hover {
             background: #a88a4d;
         }
 
-        /* WHITE BACK BUTTON (like other pages) */
         .secondary-button {
             background: #e5e7eb;
             color: #1f2937;
@@ -86,10 +88,9 @@
             background: #d1d5db;
         }
 
-        /* Bottom row layout */
         .bottom-row {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             margin-top: 25px;
         }
 
@@ -113,16 +114,15 @@
         <h1>Choose Your Path</h1>
         <p>
             Pick how you want to explore politics. You can quickly find your MP,
-            start learning, or compare your views.
+            start your learning journey, or compare your views.
         </p>
 
         <div class="menu">
-            <button onclick="goQuick()">Find Your MP</button>
+            <button onclick="goFindMP()">Find Your MP</button>
             <button onclick="goLearn()">Start Learning</button>
             <button onclick="goCompare()">Compare Your Views</button>
         </div>
 
-        <!-- BOTTOM BUTTON -->
         <div class="bottom-row">
             <button class="secondary-button" onclick="goHome()">← Back</button>
         </div>
@@ -135,12 +135,12 @@
         window.location.href = "index.html";
     }
 
-    function goQuick() {
+    function goFindMP() {
         window.location.href = "quick.html";
     }
 
     function goLearn() {
-        window.location.href = "learn.html";
+        window.location.href = "account.html";
     }
 
     function goCompare() {

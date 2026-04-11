@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Compare Your Views</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         * {
@@ -19,6 +20,7 @@
             justify-content: center;
             align-items: center;
             position: relative;
+            padding: 30px 0;
         }
 
         body::before {
@@ -40,10 +42,17 @@
             background: rgba(255,255,255,0.96);
             padding: 28px;
             border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
 
         h1 {
             color: #1e140a;
+            margin-top: 0;
+        }
+
+        p {
+            color: #4b5563;
+            line-height: 1.6;
         }
 
         .disclaimer {
@@ -59,23 +68,57 @@
             padding: 16px;
             border-radius: 10px;
             margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .question h3 {
+            margin-top: 0;
+            color: #1e140a;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0;
+            cursor: pointer;
+            color: #374151;
         }
 
         .button-row {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             margin-top: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         button {
-            padding: 14px;
+            padding: 14px 18px;
             border-radius: 10px;
             border: none;
             background: #c2a56b;
+            color: #1e1e1e;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #a88a4d;
         }
 
         .secondary-button {
             background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .secondary-button:hover {
+            background: #d1d5db;
         }
 
         .result-box {
@@ -84,18 +127,41 @@
             padding: 20px;
             border-radius: 12px;
             background: #f9fafb;
+            border: 1px solid #e5e7eb;
         }
 
         .result-party {
             font-size: 1.5rem;
             font-weight: bold;
-            color: #92400e;
-
+            margin-bottom: 10px;
         }
+
         .labour { color: #d50000; }
         .conservative { color: #1e3a8a; }
         .green { color: #15803d; }
         .libdem { color: #f59e0b; }
+
+        #resultChart {
+            margin-top: 20px;
+            max-height: 300px;
+        }
+
+        @media (max-width: 700px) {
+            .button-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .button-group {
+                width: 100%;
+                justify-content: stretch;
+            }
+
+            .button-group button,
+            .button-row > button {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 
@@ -106,12 +172,12 @@
 
         <h1>Compare Your Views</h1>
 
+        <p>
+            Answer three quick questions to see which party your answers most closely align with in this simplified educational prototype.
+        </p>
+
         <div class="disclaimer">
-            This result is based on a small number of broad policy questions and is intended only as a simple educational comparison.
-            </p>
-            <p class="small-note">
-                For a fuller and more accurate comparison, read the official manifesto and policy pages of each party.
-            </p>
+            <strong>Disclaimer:</strong> This is not 100% reliable and is only a quick way to show which party you may align with. It is for educational purposes only and should not be treated as a final recommendation.
         </div>
 
         <div id="quizSection">
@@ -127,51 +193,66 @@
                 <h3>2. What should the UK prioritise on climate?</h3>
                 <label><input type="radio" name="q2" value="rapid_green"> Rapid climate action</label>
                 <label><input type="radio" name="q2" value="gradual"> Slower change</label>
-                <label><input type="radio" name="q2" value="reform"> Climate + reform</label>
+                <label><input type="radio" name="q2" value="reform"> Climate action with wider reform</label>
             </div>
 
             <div class="question">
                 <h3>3. Which approach fits you?</h3>
-                <label><input type="radio" name="q3" value="fairness"> Fairness & reform</label>
-                <label><input type="radio" name="q3" value="market"> Market & individual responsibility</label>
-                <label><input type="radio" name="q3" value="green"> Local & environmental focus</label>
+                <label><input type="radio" name="q3" value="fairness"> Fairness and reform</label>
+                <label><input type="radio" name="q3" value="market"> Market and individual responsibility</label>
+                <label><input type="radio" name="q3" value="green"> Local and environmental focus</label>
             </div>
 
         </div>
 
         <div class="button-row">
             <button class="secondary-button" onclick="goMenu()">Back</button>
-            <div>
+
+            <div class="button-group">
                 <button class="secondary-button" onclick="clearQuiz()">Clear</button>
                 <button onclick="calculateResult()">See Result</button>
             </div>
         </div>
 
-        <div id="resultBox" class="result-box"></div>
+        <div id="resultBox" class="result-box">
+            <div id="resultText"></div>
+            <canvas id="resultChart"></canvas>
+        </div>
 
     </div>
 </div>
 
 <script>
+    let resultChartInstance = null;
+
     function goMenu() {
         window.location.href = "menu.html";
     }
 
     function clearQuiz() {
         document.querySelectorAll('input[type="radio"]').forEach(i => i.checked = false);
+
         document.getElementById("quizSection").style.display = "block";
         document.getElementById("resultBox").style.display = "none";
+        document.getElementById("resultText").innerHTML = "";
+
+        if (resultChartInstance) {
+            resultChartInstance.destroy();
+            resultChartInstance = null;
+        }
     }
+
     function calculateResult() {
         const q1 = document.querySelector('input[name="q1"]:checked');
         const q2 = document.querySelector('input[name="q2"]:checked');
         const q3 = document.querySelector('input[name="q3"]:checked');
 
         const resultBox = document.getElementById("resultBox");
+        const resultText = document.getElementById("resultText");
 
         if (!q1 || !q2 || !q3) {
             resultBox.style.display = "block";
-            resultBox.innerHTML = "Please answer all questions.";
+            resultText.innerHTML = "<strong>Please answer all questions.</strong>";
             return;
         }
 
@@ -182,7 +263,7 @@
             Green: 0
         };
 
-        // Question 1 scoring
+        // Question 1
         if (q1.value === "public_services") {
             scores.Labour += 2;
             scores["Liberal Democrat"] += 1;
@@ -195,7 +276,7 @@
             scores.Labour += 1;
         }
 
-        // Question 2 scoring
+        // Question 2
         if (q2.value === "rapid_green") {
             scores.Green += 2;
             scores["Liberal Democrat"] += 1;
@@ -209,7 +290,7 @@
             scores.Labour += 1;
         }
 
-        // Question 3 scoring
+        // Question 3
         if (q3.value === "fairness") {
             scores.Labour += 2;
             scores["Liberal Democrat"] += 1;
@@ -227,7 +308,6 @@
         );
 
         let partyClass = "";
-
         if (result === "Labour") partyClass = "labour";
         if (result === "Conservative") partyClass = "conservative";
         if (result === "Green") partyClass = "green";
@@ -236,15 +316,34 @@
         document.getElementById("quizSection").style.display = "none";
 
         resultBox.style.display = "block";
-        resultBox.innerHTML = `
+        resultText.innerHTML = `
         <h2>Your Match</h2>
         <p class="result-party ${partyClass}">${result}</p>
         <p>This is a simplified educational result based on your answers.</p>
         <p><strong>Disclaimer:</strong> This is not 100% reliable and is only a quick way to show which party you may align with.</p>
     `;
+
+        const ctx = document.getElementById("resultChart").getContext("2d");
+
+        if (resultChartInstance) {
+            resultChartInstance.destroy();
+        }
+
+        resultChartInstance = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: Object.keys(scores),
+                datasets: [{
+                    label: "Your Alignment Score",
+                    data: Object.values(scores)
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
     }
-
-
 </script>
 
 </body>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account - GetIntoPolitics</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: url("https://images.unsplash.com/photo-1529655683826-aba9b3e77383") no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 30px 0;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 20, 10, 0.7);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.96);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1e140a;
+        }
+
+        p {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tabs button {
+            flex: 1;
+        }
+
+        button {
+            padding: 14px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #c2a56b;
+            color: #1e1e1e;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #a88a4d;
+        }
+
+        .secondary-button {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .secondary-button:hover {
+            background: #d1d5db;
+        }
+
+        .active-tab {
+            background: #92400e;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e140a;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .bottom-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #welcomeBox {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>User Account</h1>
+        <p>
+            Create an account or log in to continue your learning journey and save progress later.
+        </p>
+
+        <div class="tabs">
+            <button id="loginTab" class="active-tab" onclick="showLogin()">Login</button>
+            <button id="registerTab" onclick="showRegister()">Register</button>
+        </div>
+
+        <div id="loginForm">
+            <div class="form-group">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" placeholder="Enter username">
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter password">
+            </div>
+
+            <button onclick="loginUser()">Login</button>
+        </div>
+
+        <div id="registerForm" class="hidden">
+            <div class="form-group">
+                <label for="registerUsername">Username</label>
+                <input type="text" id="registerUsername" placeholder="Choose username">
+            </div>
+
+            <div class="form-group">
+                <label for="registerPassword">Password</label>
+                <input type="password" id="registerPassword" placeholder="Choose password">
+            </div>
+
+            <button onclick="registerUser()">Create Account</button>
+        </div>
+
+        <div id="messageBox" class="message"></div>
+
+        <div id="welcomeBox" class="hidden"></div>
+
+
+    </div>
+</div>
+
+<script>
+    function goMenu() {
+        window.location.href = "menu.html";
+    }
+
+    function goLearn() {
+        window.location.href = "learn.html";
+    }
+
+    function showLogin() {
+        document.getElementById("loginForm").classList.remove("hidden");
+        document.getElementById("registerForm").classList.add("hidden");
+        document.getElementById("loginTab").classList.add("active-tab");
+        document.getElementById("registerTab").classList.remove("active-tab");
+        hideMessage();
+    }
+
+    function showRegister() {
+        document.getElementById("registerForm").classList.remove("hidden");
+        document.getElementById("loginForm").classList.add("hidden");
+        document.getElementById("registerTab").classList.add("active-tab");
+        document.getElementById("loginTab").classList.remove("active-tab");
+        hideMessage();
+    }
+
+    function showMessage(text, type) {
+        const box = document.getElementById("messageBox");
+        box.style.display = "block";
+        box.className = `message ${type}`;
+        box.textContent = text;
+    }
+
+    function hideMessage() {
+        const box = document.getElementById("messageBox");
+        box.style.display = "none";
+        box.textContent = "";
+    }
+
+    async function registerUser() {
+        const username = document.getElementById("registerUsername").value.trim();
+        const password = document.getElementById("registerPassword").value.trim();
+
+        try {
+            const response = await fetch("http://127.0.0.1:5050/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showMessage(data.error || "Registration failed.", "error");
+                return;
+            }
+
+            showMessage(data.message, "success");
+            showLogin();
+        } catch (error) {
+            showMessage("Failed to connect to server.", "error");
+        }
+    }
+    async function loginUser() {
+        const username = document.getElementById("loginUsername").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
+
+        try {
+            const response = await fetch("http://127.0.0.1:5050/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showMessage(data.error || "Login failed.", "error");
+                return;
+            }
+
+            showMessage("Login successful! Redirecting...", "success");
+
+            // 🚀 redirect after short delay
+            setTimeout(() => {
+                window.location.href = "learn1.html";
+            }, 1000);
+
+        } catch (error) {
+            showMessage("Failed to connect to server.", "error");
+        }
+    }
+
+
+
+</script>
+
+</body>
+</html>

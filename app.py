@@ -1,12 +1,37 @@
-from flask import Flask , jsonify, request
+from flask import Flask, jsonify, request, session
 from flask_cors import CORS
+from werkzeug.security import generate_password_hash, check_password_hash
 import requests
-
+import sqlite3
 
 app = Flask(__name__)
-CORS(app)
+app.secret_key = "change-this-to-a-secret-key"
+CORS(app, supports_credentials=True)
 
-TWFY_API_KEY = "ECA8kKCuPjahBucokVDZHbKY"
+TWFY_API_KEY = "PASTE_YOUR_API_KEY_HERE"
+DATABASE = "users.db"
+
+
+def get_db_connection():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    conn = get_db_connection()
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+
+init_db()
 
 
 @app.route("/hello")
@@ -22,18 +47,23 @@ def lookup():
         return jsonify({"error": "Please provide a postcode"}), 400
 
     url = f"https://api.postcodes.io/postcodes/{postcode}"
-    response = requests.get(url)
+    response = requests.get(url, timeout=10)
 
     if response.status_code != 200:
         return jsonify({"error": "Postcode lookup failed"}), 500
 
     data = response.json()
 
+    if not data.get("result"):
+        return jsonify({"error": "Invalid postcode"}), 404
+
     return jsonify({
         "postcode": data["result"]["postcode"],
         "constituency": data["result"]["parliamentary_constituency"],
         "region": data["result"]["region"]
     })
+
+
 @app.route("/mp")
 def mp_lookup():
     postcode = request.args.get("postcode")
@@ -83,6 +113,120 @@ def mp_lookup():
         "person_id": mp_data.get("person_id"),
         "member_id": mp_data.get("member_id")
     })
+
+
+@app.route("/register", methods=["POST"])
+def register():
+    data = request.get_json()
+
+    username = data.get("username", "").strip()
+    password = data.get("password", "").strip()
+
+    if not username or not password:
+        return jsonify({"error": "Username and password are required."}), 400
+
+    if len(username) < 3:
+        return jsonify({"error": "Username must be at least 3 characters."}), 400
+
+    if len(password) < 6:
+        return jsonify({"error": "Password must be at least 6 characters."}), 400
+
+    password_hash = generate_password_hash(password)
+
+    try:
+        conn = get_db_connection()
+        conn.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            (username, password_hash)
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({"message": "Account created successfully."}), 201
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "Username already exists."}), 409
+
+
+@app.route("/login", methods=["POST"])
+def login():
+    data = request.get_json()
+
+    username = data.get("username", "").strip()
+    password = data.get("password", "").strip()
+
+    if not username or not password:
+        return jsonify({"error": "Username and password are required."}), 400
+
+    conn = get_db_connection()
+    user = conn.execute(
+        "SELECT * FROM users WHERE username = ?",
+        (username,)
+    ).fetchone()
+    conn.close()
+
+    if user is None:
+        return jsonify({"error": "Invalid username or password."}), 401
+
+    if not check_password_hash(user["password_hash"], password):
+        return jsonify({"error": "Invalid username or password."}), 401
+
+    session["user_id"] = user["id"]
+    session["username"] = user["username"]
+
+    return jsonify({
+        "message": "Login successful.",
+        "username": user["username"]
+    })
+
+
+@app.route("/me")
+def me():
+    if "user_id" not in session:
+        return jsonify({"logged_in": False}), 200
+
+    return jsonify({
+        "logged_in": True,
+        "username": session.get("username")
+    })
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"message": "Logged out successfully."})
+
+@app.route("/learn/parliament")
+def learn_parliament():
+    return jsonify({
+        "title": "How Parliament Works",
+        "sections": [
+            {
+                "heading": "What is Parliament?",
+                "text": "Parliament is the central law-making body in the UK. It debates issues, examines government actions, and passes laws."
+            },
+            {
+                "heading": "What does an MP do?",
+                "text": "An MP represents a constituency in the House of Commons. MPs debate laws, vote on major issues, and raise concerns from local people."
+            },
+            {
+                "heading": "How are laws made?",
+                "text": "A proposed law is debated, examined, and voted on in Parliament. If it passes all stages, it can become law."
+            }
+        ]
+    })
+
+
+@app.route("/learn/voting")
+def learn_voting():
+    return jsonify({
+        "title": "Voting and Why It Matters",
+        "points": [
+            "Voting helps shape who represents you and what policies are prioritised.",
+            "MPs vote on laws and national issues in Parliament.",
+            "Understanding party positions can help you make informed choices.",
+            "Political awareness is an important part of civic participation."
+        ]
+    })
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5050)

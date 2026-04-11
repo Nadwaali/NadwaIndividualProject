@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn 3 - Voting and Why It Matters</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: url("https://images.unsplash.com/photo-1529655683826-aba9b3e77383") no-repeat center center/cover;
+            position: relative;
+            padding: 30px 0;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 20, 10, 0.7);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.96);
+            border-radius: 18px;
+            padding: 28px;
+        }
+
+        h1, h2 {
+            color: #1e140a;
+        }
+
+        p, li {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .lesson-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #c2a56b;
+            color: #1e1e1e;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #a88a4d;
+        }
+
+        .secondary-button {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .secondary-button:hover {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1 id="title">Loading...</h1>
+        <p>
+            This lesson explains why political participation matters and why understanding party priorities can help you make informed decisions.
+        </p>
+
+        <div id="lessonContent"></div>
+
+        <div class="lesson-card">
+            <h2>Ready to compare your views?</h2>
+            <p>
+                You can now move to the comparison page to see which party your answers most closely align with in a simplified educational quiz.
+            </p>
+        </div>
+
+        <div class="button-row">
+            <button class="secondary-button" onclick="goBack()">Back</button>
+            <button onclick="goCompare()">Go to Compare Your Views</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadLesson() {
+        const response = await fetch("http://127.0.0.1:5050/learn/voting");
+        const data = await response.json();
+
+        document.getElementById("title").innerText = data.title;
+
+        const contentBox = document.getElementById("lessonContent");
+        contentBox.innerHTML = `
+        <div class="lesson-card">
+            <h2>Key points</h2>
+            <ul>
+                ${data.points.map(point => `<li>${point}</li>`).join("")}
+            </ul>
+        </div>
+    `;
+    }
+
+    function goBack() {
+        window.location.href = "learn2.html";
+    }
+
+    function goCompare() {
+        window.location.href = "compare.html";
+    }
+
+    loadLesson();
+</script>
+
+</body>
+</html>

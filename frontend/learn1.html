@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn 1 - How Parliament Works</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: url("https://images.unsplash.com/photo-1529655683826-aba9b3e77383") no-repeat center center/cover;
+            position: relative;
+            padding: 30px 0;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 20, 10, 0.7);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.96);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1, h2 {
+            color: #1e140a;
+        }
+
+        p {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .lesson-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .timeline {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 14px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+        }
+
+        .step {
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #92400e;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #c2a56b;
+            color: #1e1e1e;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #a88a4d;
+        }
+
+        .secondary-button {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .secondary-button:hover {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1 id="title">Loading...</h1>
+        <p>
+            This page introduces the basic structure of UK politics and explains how Parliament works.
+        </p>
+
+        <div id="lessonContent"></div>
+
+        <div class="timeline">
+            <h2>How a law is made</h2>
+            <div class="step">1. A proposal is introduced</div>
+            <div class="step">2. MPs debate and examine it</div>
+            <div class="step">3. Parliament votes on it</div>
+            <div class="step">4. If approved, it can become law</div>
+        </div>
+
+        <div class="button-row">
+            <button class="secondary-button" onclick="goBack()">Back</button>
+            <button onclick="goNext()">Next Lesson</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadLesson() {
+        const response = await fetch("http://127.0.0.1:5050/learn/parliament");
+        const data = await response.json();
+
+        document.getElementById("title").innerText = data.title;
+
+        const contentBox = document.getElementById("lessonContent");
+        contentBox.innerHTML = "";
+
+        data.sections.forEach(section => {
+            contentBox.innerHTML += `
+            <div class="lesson-card">
+                <h2>${section.heading}</h2>
+                <p>${section.text}</p>
+            </div>
+        `;
+        });
+    }
+
+    function goBack() {
+        window.location.href = "learn.html";
+    }
+
+    function goNext() {
+        window.location.href = "learn2.html";
+    }
+
+    loadLesson();
+</script>
+
+</body>
+</html>

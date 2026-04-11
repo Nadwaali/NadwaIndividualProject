@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn 2 - Your MP and Your Area</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: url("https://images.unsplash.com/photo-1529655683826-aba9b3e77383") no-repeat center center/cover;
+            position: relative;
+            padding: 30px 0;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 20, 10, 0.7);
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.96);
+            border-radius: 18px;
+            padding: 28px;
+        }
+
+        h1, h2 {
+            color: #1e140a;
+        }
+
+        p {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        input {
+            flex: 1;
+            min-width: 220px;
+            padding: 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+        }
+
+        button {
+            padding: 14px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #c2a56b;
+            color: #1e1e1e;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #a88a4d;
+        }
+
+        .secondary-button {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .secondary-button:hover {
+            background: #d1d5db;
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 18px;
+            padding: 20px;
+            border-radius: 14px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .result-item {
+            background: white;
+            border: 1px solid #ececec;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .label {
+            display: block;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .value {
+            color: #1e140a;
+            font-weight: 600;
+        }
+
+        .explain-box {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 14px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Your MP and Your Area</h1>
+        <p>
+            Enter your postcode to explore who represents you and why your constituency matters.
+        </p>
+
+        <div class="search-row">
+            <input type="text" id="postcode" placeholder="Enter postcode e.g. EC1V0HB">
+            <button onclick="loadMPInfo()">Find My MP</button>
+        </div>
+
+        <div id="resultBox" class="result-box"></div>
+
+        <div class="explain-box">
+            <h2>Why this matters</h2>
+            <p>
+                Your constituency is the area you live in for parliamentary elections. Your MP represents that area in the House of Commons, speaks on local issues, and votes on national laws and policies.
+            </p>
+        </div>
+
+        <div class="button-row">
+            <button class="secondary-button" onclick="goBack()">Back</button>
+            <button onclick="goNext()">Next Lesson</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadMPInfo() {
+        const postcode = document.getElementById("postcode").value.trim();
+        const resultBox = document.getElementById("resultBox");
+
+        if (!postcode) {
+            resultBox.style.display = "block";
+            resultBox.innerHTML = "Please enter a postcode.";
+            return;
+        }
+
+        resultBox.style.display = "block";
+        resultBox.innerHTML = "Loading...";
+
+        try {
+            const response = await fetch(`http://127.0.0.1:5050/mp?postcode=${encodeURIComponent(postcode)}`);
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                resultBox.innerHTML = `<strong>Error:</strong> ${data.error || "Something went wrong."}`;
+                return;
+            }
+
+            resultBox.innerHTML = `
+            <h2>Your Political Information</h2>
+            <div class="result-grid">
+                <div class="result-item">
+                    <span class="label">Postcode</span>
+                    <span class="value">${data.postcode}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">Constituency</span>
+                    <span class="value">${data.constituency}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">Region</span>
+                    <span class="value">${data.region}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">MP</span>
+                    <span class="value">${data.mp_name}</span>
+                </div>
+                <div class="result-item" style="grid-column: 1 / -1;">
+                    <span class="label">Party</span>
+                    <span class="value">${data.party}</span>
+                </div>
+            </div>
+        `;
+        } catch (error) {
+            resultBox.innerHTML = "Failed to fetch data.";
+        }
+    }
+
+    function goBack() {
+        window.location.href = "learn1.html";
+    }
+
+    function goNext() {
+        window.location.href = "learn3.html";
+    }
+</script>
+
+</body>
+</html>
