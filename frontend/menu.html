@@ -6,89 +6,144 @@
     <title>GetIntoPolitics - Menu</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            color: white;
-            height: 100vh;
-
+            min-height: 100vh;
             background: url("https://images.unsplash.com/photo-1529655683826-aba9b3e77383") no-repeat center center/cover;
-
             display: flex;
             justify-content: center;
             align-items: center;
-
             position: relative;
         }
 
         body::before {
             content: "";
             position: absolute;
-            width: 100%;
-            height: 100%;
-            background: rgba(30, 20, 10, 0.75);
+            inset: 0;
+            background: rgba(30, 20, 10, 0.7);
             z-index: 1;
         }
 
         .container {
             position: relative;
             z-index: 2;
-            text-align: center;
-            max-width: 500px;
+            width: 100%;
+            max-width: 650px;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
 
         h1 {
-            margin-bottom: 30px;
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #1e140a;
         }
 
-        .menu-button {
-            display: block;
-            width: 100%;
-            margin: 15px 0;
+        p {
+            margin-bottom: 20px;
+            color: #4b5563;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
             padding: 16px;
+            font-size: 1.05rem;
             border: none;
             border-radius: 12px;
             background: #c2a56b;
             color: #1e1e1e;
-            font-size: 1.1rem;
             cursor: pointer;
-            transition: 0.2s;
         }
 
-        .menu-button:hover {
+        button:hover {
             background: #a88a4d;
-            transform: scale(1.03);
+        }
+
+        /* WHITE BACK BUTTON (like other pages) */
+        .secondary-button {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .secondary-button:hover {
+            background: #d1d5db;
+        }
+
+        /* Bottom row layout */
+        .bottom-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        /* Highlight Start Learning */
+        .menu button:nth-child(2) {
+            background: #92400e;
+            color: white;
+        }
+
+        .menu button:nth-child(2):hover {
+            background: #7c2d12;
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
-    <h1>Choose Your Path</h1>
+    <div class="card">
 
-    <button class="menu-button" onclick="goLookup()">
-        Quick Postcode Lookup
-    </button>
+        <h1>Choose Your Path</h1>
+        <p>
+            Pick how you want to explore politics. You can quickly find your MP,
+            start learning, or compare your views.
+        </p>
 
-    <button class="menu-button" onclick="goLearning()">
-        Start Learning Journey
-    </button>
+        <div class="menu">
+            <button onclick="goQuick()">Quick Postcode Lookup</button>
+            <button onclick="goLearn()">Start Learning</button>
+            <button onclick="goCompare()">Compare Your Views</button>
+        </div>
 
-    <button class="menu-button" onclick="goExtra()">
-        Explore More
-    </button>
+        <!-- BOTTOM BUTTON -->
+        <div class="bottom-row">
+            <button class="secondary-button" onclick="goHome()">← Back</button>
+        </div>
+
+    </div>
 </div>
 
 <script>
-    function goLookup() {
+    function goHome() {
+        window.location.href = "index.html";
+    }
+
+    function goQuick() {
         window.location.href = "quick.html";
     }
 
-    function goLearning() {
+    function goLearn() {
         window.location.href = "learn.html";
     }
 
-    function goExtra() {
+    function goCompare() {
         window.location.href = "compare.html";
     }
 </script>
