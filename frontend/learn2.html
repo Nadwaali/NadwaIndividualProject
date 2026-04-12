@@ -29,7 +29,7 @@
         .container {
             position: relative;
             z-index: 2;
-            max-width: 850px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 20px;
         }
@@ -38,9 +38,10 @@
             background: rgba(255,255,255,0.96);
             border-radius: 18px;
             padding: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
 
-        h1, h2 {
+        h1, h2, h3 {
             color: #1e140a;
         }
 
@@ -49,11 +50,20 @@
             line-height: 1.6;
         }
 
+        .search-box {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 18px;
+            border-radius: 14px;
+            background: #faf8f4;
+            border: 1px solid #ece7df;
+        }
+
         .search-row {
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            margin: 20px 0;
+            margin-top: 12px;
         }
 
         input {
@@ -62,6 +72,7 @@
             padding: 14px;
             border: 1px solid #d1d5db;
             border-radius: 10px;
+            font-size: 1rem;
         }
 
         button {
@@ -90,16 +101,41 @@
         .result-box {
             display: none;
             margin-top: 18px;
-            padding: 20px;
-            border-radius: 14px;
+            padding: 22px;
+            border-radius: 16px;
             background: #f9fafb;
             border: 1px solid #e5e7eb;
+        }
+
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-item {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            font-weight: 600;
+            color: #1e140a;
+        }
+
+        .arrow {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #7c5a1f;
         }
 
         .result-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 14px;
+            margin-top: 16px;
         }
 
         .result-item {
@@ -115,11 +151,14 @@
             font-size: 0.9rem;
             margin-bottom: 6px;
             font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
         .value {
             color: #1e140a;
             font-weight: 600;
+            line-height: 1.4;
         }
 
         .explain-box {
@@ -130,12 +169,74 @@
             border: 1px solid #fed7aa;
         }
 
+        .lesson-box {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 14px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+        }
+
+        .labour { color: #d50000; }
+        .conservative { color: #1e3a8a; }
+        .green { color: #15803d; }
+        .libdem { color: #f59e0b; }
+
         .button-row {
             display: flex;
             justify-content: space-between;
             margin-top: 24px;
             gap: 12px;
             flex-wrap: wrap;
+        }
+
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .popup-content h3 {
+            margin-top: 0;
+            color: #1e140a;
+        }
+
+        .popup-content p {
+            margin-bottom: 18px;
+            color: #4b5563;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .button-row button {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -145,38 +246,83 @@
     <div class="card">
         <h1>Your MP and Your Area</h1>
         <p>
-            Enter your postcode to explore who represents you and why your constituency matters.
+            This lesson helps you understand how your postcode connects to your constituency,
+            your region, and the MP who represents you in Parliament.
         </p>
 
-        <div class="search-row">
-            <input type="text" id="postcode" placeholder="Enter postcode e.g. EC1V0HB">
-            <button onclick="loadMPInfo()">Find My MP</button>
+        <div class="search-box">
+            <h2>Find your representative</h2>
+            <p>Enter your postcode below to see who represents your area.</p>
+
+            <div class="search-row">
+                <input type="text" id="postcode" placeholder="Enter postcode e.g. EC1V0HB">
+                <button onclick="loadMPInfo()">Find My MP</button>
+            </div>
         </div>
 
         <div id="resultBox" class="result-box"></div>
 
-        <div class="explain-box">
-            <h2>Why this matters</h2>
+        <div class="lesson-box">
+            <h2>What is a constituency?</h2>
             <p>
-                Your constituency is the area you live in for parliamentary elections. Your MP represents that area in the House of Commons, speaks on local issues, and votes on national laws and policies.
+                A constituency is the local area you belong to for parliamentary elections.
+                Each constituency elects one MP to represent it in the House of Commons.
+            </p>
+        </div>
+
+        <div class="lesson-box">
+            <h2>What does your MP do?</h2>
+            <p>
+                Your MP represents local people, raises issues in Parliament, debates laws,
+                and votes on national decisions that affect the whole country.
             </p>
         </div>
 
         <div class="button-row">
             <button class="secondary-button" onclick="goBack()">Back</button>
-            <button onclick="goNext()">Next Lesson</button>
+            <button onclick="awardPointsAndNext()">Next Lesson</button>
         </div>
     </div>
 </div>
 
+<div id="pointsPopup" class="popup hidden">
+    <div class="popup-content">
+        <h3>Points Earned</h3>
+        <p id="pointsMessage">+10 points earned!</p>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+
 <script>
+    let nextPage = "";
+
+    async function checkLogin() {
+        try {
+            const response = await fetch("http://127.0.0.1:5050/me", {
+                credentials: "include"
+            });
+
+            const data = await response.json();
+
+            if (!data.logged_in) {
+                window.location.href = "account.html";
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            window.location.href = "account.html";
+            return false;
+        }
+    }
+
     async function loadMPInfo() {
         const postcode = document.getElementById("postcode").value.trim();
         const resultBox = document.getElementById("resultBox");
 
         if (!postcode) {
             resultBox.style.display = "block";
-            resultBox.innerHTML = "Please enter a postcode.";
+            resultBox.innerHTML = "<strong>Please enter a postcode.</strong>";
             return;
         }
 
@@ -184,7 +330,10 @@
         resultBox.innerHTML = "Loading...";
 
         try {
-            const response = await fetch(`http://127.0.0.1:5050/mp?postcode=${encodeURIComponent(postcode)}`);
+            const response = await fetch(`http://127.0.0.1:5050/mp?postcode=${encodeURIComponent(postcode)}`, {
+                credentials: "include"
+            });
+
             const data = await response.json();
 
             if (!response.ok || data.error) {
@@ -192,33 +341,82 @@
                 return;
             }
 
+            const party = data.party;
+            let partyClass = "";
+
+            if (party === "Labour") partyClass = "labour";
+            if (party === "Conservative") partyClass = "conservative";
+            if (party === "Green") partyClass = "green";
+            if (party === "Liberal Democrat") partyClass = "libdem";
+
             resultBox.innerHTML = `
-            <h2>Your Political Information</h2>
+            <h2>Your Political Journey</h2>
+
+            <div class="flow">
+                <div class="flow-item">${data.postcode}</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">${data.constituency}</div>
+                <div class="arrow">→</div>
+                <div class="flow-item">${data.mp_name}</div>
+            </div>
+
             <div class="result-grid">
-                <div class="result-item">
-                    <span class="label">Postcode</span>
-                    <span class="value">${data.postcode}</span>
-                </div>
-                <div class="result-item">
-                    <span class="label">Constituency</span>
-                    <span class="value">${data.constituency}</span>
-                </div>
                 <div class="result-item">
                     <span class="label">Region</span>
                     <span class="value">${data.region}</span>
                 </div>
+
                 <div class="result-item">
-                    <span class="label">MP</span>
-                    <span class="value">${data.mp_name}</span>
-                </div>
-                <div class="result-item" style="grid-column: 1 / -1;">
                     <span class="label">Party</span>
-                    <span class="value">${data.party}</span>
+                    <span class="value ${partyClass}">${party}</span>
                 </div>
+            </div>
+
+            <div class="explain-box">
+                <h3>What does this mean?</h3>
+                <p>${data.party_info}</p>
             </div>
         `;
         } catch (error) {
-            resultBox.innerHTML = "Failed to fetch data.";
+            resultBox.innerHTML = "<strong>Error:</strong> Failed to fetch data.";
+            console.error(error);
+        }
+    }
+
+    function showPopup(message, destination) {
+        document.getElementById("pointsMessage").innerText = message;
+        document.getElementById("pointsPopup").classList.remove("hidden");
+        nextPage = destination;
+    }
+
+    function closePopup() {
+        document.getElementById("pointsPopup").classList.add("hidden");
+        if (nextPage) {
+            window.location.href = nextPage;
+        }
+    }
+
+    async function awardPointsAndNext() {
+        try {
+            const response = await fetch("http://127.0.0.1:5050/award-points", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ amount: 10 })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showPopup("Could not save points.", "");
+                return;
+            }
+
+            showPopup(`+10 points earned! Total points: ${data.points}`, "learn3.html");
+        } catch (error) {
+            showPopup("Could not save points.", "");
         }
     }
 
@@ -226,9 +424,7 @@
         window.location.href = "learn1.html";
     }
 
-    function goNext() {
-        window.location.href = "learn3.html";
-    }
+    checkLogin();
 </script>
 
 </body>

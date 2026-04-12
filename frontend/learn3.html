@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Learn 3 - Voting and Why It Matters</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         * {
@@ -29,7 +30,7 @@
         .container {
             position: relative;
             z-index: 2;
-            max-width: 850px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 20px;
         }
@@ -38,9 +39,10 @@
             background: rgba(255,255,255,0.96);
             border-radius: 18px;
             padding: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
 
-        h1, h2 {
+        h1, h2, h3 {
             color: #1e140a;
         }
 
@@ -55,6 +57,27 @@
             border-radius: 14px;
             padding: 18px;
             margin-bottom: 16px;
+        }
+
+        .chart-box {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 14px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+        }
+
+        .chart-wrap {
+            max-width: 420px;
+            margin: 20px auto 0;
+        }
+
+        .reflection-box {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 14px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
         }
 
         .button-row {
@@ -87,6 +110,40 @@
         .secondary-button:hover {
             background: #d1d5db;
         }
+
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .popup-content h3 {
+            margin-top: 0;
+            color: #1e140a;
+        }
+
+        .popup-content p {
+            margin-bottom: 18px;
+            color: #4b5563;
+        }
+
+        .hidden {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -95,10 +152,27 @@
     <div class="card">
         <h1 id="title">Loading...</h1>
         <p>
-            This lesson explains why political participation matters and why understanding party priorities can help you make informed decisions.
+            This lesson explains why voting matters and how political decisions affect everyday life.
         </p>
 
         <div id="lessonContent"></div>
+
+        <div class="chart-box">
+            <h2 id="chartTitle">Why Voting Matters</h2>
+            <p>
+                This chart gives a simple visual summary of some of the main reasons why voting is important in a democracy.
+            </p>
+            <div class="chart-wrap">
+                <canvas id="votingChart"></canvas>
+            </div>
+        </div>
+
+        <div class="reflection-box">
+            <h2>Think about your views</h2>
+            <p>
+                Before moving on, think about which issues matter most to you. Do you care most about public services, the economy, fairness, or the environment?
+            </p>
+        </div>
 
         <div class="lesson-card">
             <h2>Ready to compare your views?</h2>
@@ -109,17 +183,52 @@
 
         <div class="button-row">
             <button class="secondary-button" onclick="goBack()">Back</button>
-            <button onclick="goCompare()">Go to Compare Your Views</button>
+            <button onclick="awardPointsAndCompare()">Compare Your Views Now</button>
         </div>
     </div>
 </div>
 
+<div id="pointsPopup" class="popup hidden">
+    <div class="popup-content">
+        <h3>Points Earned</h3>
+        <p id="pointsMessage">+10 points earned!</p>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+
 <script>
+    let votingChartInstance = null;
+    let nextPage = "";
+
+    async function checkLogin() {
+        try {
+            const response = await fetch("http://127.0.0.1:5050/me", {
+                credentials: "include"
+            });
+
+            const data = await response.json();
+
+            if (!data.logged_in) {
+                window.location.href = "account.html";
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            window.location.href = "account.html";
+            return false;
+        }
+    }
+
     async function loadLesson() {
-        const response = await fetch("http://127.0.0.1:5050/learn/voting");
+        const response = await fetch("http://127.0.0.1:5050/learn/voting", {
+            credentials: "include"
+        });
+
         const data = await response.json();
 
         document.getElementById("title").innerText = data.title;
+        document.getElementById("chartTitle").innerText = data.chart.title;
 
         const contentBox = document.getElementById("lessonContent");
         contentBox.innerHTML = `
@@ -130,17 +239,85 @@
             </ul>
         </div>
     `;
+
+        renderChart(data.chart.labels, data.chart.data);
+    }
+
+    function renderChart(labels, values) {
+        const ctx = document.getElementById("votingChart").getContext("2d");
+
+        if (votingChartInstance) {
+            votingChartInstance.destroy();
+        }
+
+        votingChartInstance = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+    function showPopup(message, destination) {
+        document.getElementById("pointsMessage").innerText = message;
+        document.getElementById("pointsPopup").classList.remove("hidden");
+        nextPage = destination;
+    }
+
+    function closePopup() {
+        document.getElementById("pointsPopup").classList.add("hidden");
+        if (nextPage) {
+            window.location.href = nextPage;
+        }
+    }
+
+    async function awardPointsAndCompare() {
+        try {
+            const response = await fetch("http://127.0.0.1:5050/award-points", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ amount: 10 })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showPopup("Could not save points.", "");
+                return;
+            }
+
+            showPopup(`+10 points earned! Total points: ${data.points}`, "compare.html");
+        } catch (error) {
+            showPopup("Could not save points.", "");
+        }
     }
 
     function goBack() {
         window.location.href = "learn2.html";
     }
 
-    function goCompare() {
-        window.location.href = "compare.html";
+    async function initPage() {
+        const loggedIn = await checkLogin();
+        if (loggedIn) {
+            loadLesson();
+        }
     }
 
-    loadLesson();
+    initPage();
 </script>
 
 </body>

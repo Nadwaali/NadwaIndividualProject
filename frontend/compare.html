@@ -45,9 +45,8 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
 
-        h1 {
+        h1, h2, h3 {
             color: #1e140a;
-            margin-top: 0;
         }
 
         p {
@@ -146,6 +145,40 @@
             max-height: 300px;
         }
 
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .popup-content h3 {
+            margin-top: 0;
+            color: #1e140a;
+        }
+
+        .popup-content p {
+            margin-bottom: 18px;
+            color: #4b5563;
+        }
+
+        .hidden {
+            display: none;
+        }
+
         @media (max-width: 700px) {
             .button-row {
                 flex-direction: column;
@@ -222,8 +255,18 @@
     </div>
 </div>
 
+<div id="pointsPopup" class="popup hidden">
+    <div class="popup-content">
+        <h3>Points Earned</h3>
+        <p id="pointsMessage">+10 points earned!</p>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+
 <script>
     let resultChartInstance = null;
+    let pointsAwarded = false;
+    let pendingPopupMessage = "";
 
     function goMenu() {
         window.location.href = "menu.html";
@@ -240,9 +283,20 @@
             resultChartInstance.destroy();
             resultChartInstance = null;
         }
+
+        pointsAwarded = false;
     }
 
-    function calculateResult() {
+    function showPopup(message) {
+        document.getElementById("pointsMessage").innerText = message;
+        document.getElementById("pointsPopup").classList.remove("hidden");
+    }
+
+    function closePopup() {
+        document.getElementById("pointsPopup").classList.add("hidden");
+    }
+
+    async function calculateResult() {
         const q1 = document.querySelector('input[name="q1"]:checked');
         const q2 = document.querySelector('input[name="q2"]:checked');
         const q3 = document.querySelector('input[name="q3"]:checked');
@@ -314,13 +368,41 @@
         if (result === "Liberal Democrat") partyClass = "libdem";
 
         document.getElementById("quizSection").style.display = "none";
-
         resultBox.style.display = "block";
+
+        let pointsMessage = "";
+        if (!pointsAwarded) {
+            try {
+                const response = await fetch("http://127.0.0.1:5050/award-points", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({ amount: 10 })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    pointsMessage = `<p><strong>+10 points earned!</strong> Total points: ${data.points}</p>`;
+                    showPopup(`+10 points earned! Total points: ${data.points}`);
+                    pointsAwarded = true;
+                }
+            } catch (error) {
+                console.error("Failed to award quiz points:", error);
+            }
+        }
+
         resultText.innerHTML = `
         <h2>Your Match</h2>
         <p class="result-party ${partyClass}">${result}</p>
         <p>This is a simplified educational result based on your answers.</p>
         <p><strong>Disclaimer:</strong> This is not 100% reliable and is only a quick way to show which party you may align with.</p>
+        ${pointsMessage}
+        <div style="margin-top: 16px;">
+            <button onclick="finishJourney()">Finish Learning Journey</button>
+        </div>
     `;
 
         const ctx = document.getElementById("resultChart").getContext("2d");
@@ -343,6 +425,10 @@
                 maintainAspectRatio: false
             }
         });
+    }
+
+    function finishJourney() {
+        window.location.href = "account.html";
     }
 </script>
 

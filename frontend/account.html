@@ -33,7 +33,7 @@
             position: relative;
             z-index: 2;
             width: 100%;
-            max-width: 600px;
+            max-width: 650px;
             padding: 20px;
         }
 
@@ -44,7 +44,7 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
 
-        h1 {
+        h1, h2, h3 {
             margin-top: 0;
             color: #1e140a;
         }
@@ -72,6 +72,7 @@
             color: #1e1e1e;
             cursor: pointer;
             font-weight: 600;
+            transition: 0.2s ease;
         }
 
         button:hover {
@@ -130,24 +131,44 @@
             color: #991b1b;
         }
 
-        .bottom-row {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
         .hidden {
             display: none;
         }
 
         #welcomeBox {
             margin-top: 20px;
-            padding: 18px;
-            border-radius: 12px;
+            padding: 20px;
+            border-radius: 14px;
             background: #f9fafb;
             border: 1px solid #e5e7eb;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .bottom-row {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons button,
+            .bottom-row button {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -157,7 +178,7 @@
     <div class="card">
         <h1>User Account</h1>
         <p>
-            Create an account or log in to continue your learning journey and save progress later.
+            Create an account or log in to continue your learning journey, track progress, and earn points as you complete activities.
         </p>
 
         <div class="tabs">
@@ -176,7 +197,7 @@
                 <input type="password" id="loginPassword" placeholder="Enter password">
             </div>
 
-            <button onclick="loginUser()">Login</button>
+            <button type="button" onclick="loginUser()">Login</button>
         </div>
 
         <div id="registerForm" class="hidden">
@@ -190,24 +211,22 @@
                 <input type="password" id="registerPassword" placeholder="Choose password">
             </div>
 
-            <button onclick="registerUser()">Create Account</button>
+            <button type="button" onclick="registerUser()">Create Account</button>
         </div>
 
         <div id="messageBox" class="message"></div>
 
         <div id="welcomeBox" class="hidden"></div>
 
-
+        <div class="bottom-row">
+            <button class="secondary-button" onclick="goMenu()">← Back</button>
+        </div>
     </div>
 </div>
 
 <script>
     function goMenu() {
         window.location.href = "menu.html";
-    }
-
-    function goLearn() {
-        window.location.href = "learn.html";
     }
 
     function showLogin() {
@@ -266,6 +285,7 @@
             showMessage("Failed to connect to server.", "error");
         }
     }
+
     async function loginUser() {
         const username = document.getElementById("loginUsername").value.trim();
         const password = document.getElementById("loginPassword").value.trim();
@@ -287,20 +307,72 @@
                 return;
             }
 
-            showMessage("Login successful! Redirecting...", "success");
+            showMessage(`Welcome ${data.username}! Redirecting...`, "success");
 
-            // 🚀 redirect after short delay
             setTimeout(() => {
                 window.location.href = "learn1.html";
             }, 1000);
 
         } catch (error) {
+            console.error(error);
             showMessage("Failed to connect to server.", "error");
         }
     }
 
+    async function loadAccountInfo() {
+        try {
+            const meResponse = await fetch("http://127.0.0.1:5050/me", {
+                credentials: "include"
+            });
 
+            const meData = await meResponse.json();
 
+            if (!meData.logged_in) {
+                return;
+            }
+
+            document.getElementById("loginForm").classList.add("hidden");
+            document.getElementById("registerForm").classList.add("hidden");
+            document.querySelector(".tabs").classList.add("hidden");
+
+            const pointsResponse = await fetch("http://127.0.0.1:5050/points", {
+                credentials: "include"
+            });
+
+            const pointsData = await pointsResponse.json();
+
+            const welcomeBox = document.getElementById("welcomeBox");
+            welcomeBox.classList.remove("hidden");
+            welcomeBox.innerHTML = `
+            <h3>Welcome back, ${pointsData.username}</h3>
+            <p><strong>Total Points:</strong> ${pointsData.points}</p>
+            <p>Your progress has been saved. Choose what you want to do next.</p>
+            <div class="action-buttons">
+                <button onclick="window.location.href='learn1.html'">Continue Learning</button>
+                <button onclick="window.location.href='compare.html'">Compare Your Views</button>
+                <button onclick="window.location.href='findmp.html'">Find Your MP</button>
+                <button class="secondary-button" onclick="logoutUser()">Logout</button>
+            </div>
+        `;
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function logoutUser() {
+        try {
+            await fetch("http://127.0.0.1:5050/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            window.location.href = "account.html";
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    loadAccountInfo();
 </script>
 
 </body>

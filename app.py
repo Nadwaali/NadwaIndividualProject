@@ -6,6 +6,8 @@ import sqlite3
 
 app = Flask(__name__)
 app.secret_key = "change-this-to-a-secret-key"
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 CORS(app, supports_credentials=True)
 
 TWFY_API_KEY = "PASTE_YOUR_API_KEY_HERE"
@@ -17,18 +19,27 @@ def get_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
-
 def init_db():
     conn = get_db_connection()
+
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL
+            password_hash TEXT NOT NULL,
+            points INTEGER NOT NULL DEFAULT 0
         )
     """)
+
+    # Add points column if database already existed before
+    columns = [row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()]
+    if "points" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN points INTEGER NOT NULL DEFAULT 0")
+
     conn.commit()
     conn.close()
+
+
 
 
 init_db()
@@ -41,7 +52,7 @@ def hello():
 
 @app.route("/lookup")
 def lookup():
-    postcode = request.args.get("postcode")
+    postcode = request.args.get("postcode", "").strip()
 
     if not postcode:
         return jsonify({"error": "Please provide a postcode"}), 400
@@ -66,7 +77,7 @@ def lookup():
 
 @app.route("/mp")
 def mp_lookup():
-    postcode = request.args.get("postcode")
+    postcode = request.args.get("postcode", "").strip()
 
     if not postcode:
         return jsonify({"error": "Please provide a postcode"}), 400
@@ -104,12 +115,22 @@ def mp_lookup():
     if not mp_data:
         return jsonify({"error": "No MP found for this constituency"}), 404
 
+    party = mp_data.get("party")
+
+    party_info = {
+        "Labour": "Labour generally focuses on public services, social equality, and workers' rights.",
+        "Conservative": "The Conservative Party often prioritises economic growth, lower taxes, and individual responsibility.",
+        "Liberal Democrat": "The Liberal Democrats focus on civil liberties, education, and environmental policies.",
+        "Green": "The Green Party emphasises environmental protection, sustainability, and social justice."
+    }
+
     return jsonify({
         "postcode": postcode_data["result"]["postcode"],
         "constituency": constituency,
         "region": postcode_data["result"]["region"],
         "mp_name": mp_data.get("full_name"),
-        "party": mp_data.get("party"),
+        "party": party,
+        "party_info": party_info.get(party, "No additional information available."),
         "person_id": mp_data.get("person_id"),
         "member_id": mp_data.get("member_id")
     })
@@ -194,39 +215,100 @@ def logout():
     session.clear()
     return jsonify({"message": "Logged out successfully."})
 
+
 @app.route("/learn/parliament")
 def learn_parliament():
     return jsonify({
         "title": "How Parliament Works",
+        "intro": "Parliament is the main law-making body in the UK. It debates issues, examines the government, and passes laws.",
         "sections": [
             {
-                "heading": "What is Parliament?",
-                "text": "Parliament is the central law-making body in the UK. It debates issues, examines government actions, and passes laws."
+                "heading": "House of Commons",
+                "text": "The House of Commons is made up of elected MPs who debate and vote on laws."
             },
             {
-                "heading": "What does an MP do?",
-                "text": "An MP represents a constituency in the House of Commons. MPs debate laws, vote on major issues, and raise concerns from local people."
+                "heading": "Members of Parliament",
+                "text": "Each MP represents a constituency and speaks on behalf of local people."
             },
             {
-                "heading": "How are laws made?",
-                "text": "A proposed law is debated, examined, and voted on in Parliament. If it passes all stages, it can become law."
+                "heading": "Voting and Decisions",
+                "text": "MPs vote on bills, amendments, and important national decisions."
             }
-        ]
+        ],
+        "chart": {
+            "title": "What Parliament Does",
+            "labels": ["Debating laws", "Representing people", "Scrutinising government"],
+            "data": [40, 35, 25]
+        }
     })
-
 
 @app.route("/learn/voting")
 def learn_voting():
     return jsonify({
         "title": "Voting and Why It Matters",
         "points": [
-            "Voting helps shape who represents you and what policies are prioritised.",
-            "MPs vote on laws and national issues in Parliament.",
-            "Understanding party positions can help you make informed choices.",
-            "Political awareness is an important part of civic participation."
-        ]
+            "Voting helps shape who represents you.",
+            "MPs vote on laws and national issues.",
+            "Your vote contributes to democratic decisions.",
+            "Political awareness improves decision-making."
+        ],
+        "chart": {
+            "title": "Why Voting Matters",
+            "labels": [
+                "Choose representatives",
+                "Influence laws",
+                "Hold government accountable"
+            ],
+            "data": [40, 35, 25]
+        }
     })
 
+@app.route("/points")
+def get_points():
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    conn = get_db_connection()
+    user = conn.execute(
+        "SELECT username, points FROM users WHERE id = ?",
+        (session["user_id"],)
+    ).fetchone()
+    conn.close()
+
+    return jsonify({
+        "username": user["username"],
+        "points": user["points"]
+    })
+
+
+@app.route("/award-points", methods=["POST"])
+def award_points():
+    if "user_id" not in session:
+        return jsonify({"error": "Not logged in"}), 401
+
+    data = request.get_json()
+    amount = int(data.get("amount", 0))
+
+    if amount <= 0:
+        return jsonify({"error": "Invalid points amount"}), 400
+
+    conn = get_db_connection()
+    conn.execute(
+        "UPDATE users SET points = points + ? WHERE id = ?",
+        (amount, session["user_id"])
+    )
+    conn.commit()
+
+    user = conn.execute(
+        "SELECT points FROM users WHERE id = ?",
+        (session["user_id"],)
+    ).fetchone()
+    conn.close()
+
+    return jsonify({
+        "message": f"{amount} points added",
+        "points": user["points"]
+    })
 
 if __name__ == "__main__":
     app.run(debug=True, port=5050)
