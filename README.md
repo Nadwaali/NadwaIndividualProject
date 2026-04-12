@@ -95,7 +95,7 @@ project_root/
 │   ├── learn2.html
 │   ├── learn3.html
 │   ├── compare.html
-│   └── (other assets if applicable)
+│
 │
 └── README.md
 
@@ -165,6 +165,12 @@ http://127.0.0.1:8000/index.html
 - The application is designed for educational purposes rather than production use.
 
 ---
+## Project Access (OneDrive)
+
+Due to file size/upload limitations, the full project package is available via OneDrive:
+https://cityuni-my.sharepoint.com/:f:/g/personal/nadwa_ali_city_ac_uk/IgAZMxc5dioWT51nQIcfC7KEAaC7q_z7fn1Rz_oOfq4nKcY?e=2WQa7C
+
+Please ensure you are logged in with a City University email address to access the files.
 
 ## Author
 

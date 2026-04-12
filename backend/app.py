@@ -5,12 +5,12 @@ import requests
 import sqlite3
 
 app = Flask(__name__)
-app.secret_key = "change-this-to-a-secret-key"
+app.secret_key = "7b53253ef787a7bbe67a91d27556671"
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 CORS(app, supports_credentials=True)
 
-TWFY_API_KEY = "PASTE_YOUR_API_KEY_HERE"
+TWFY_API_KEY = "ECA8kKCuPjahBucokVDZHbKY"
 DATABASE = "users.db"
 
 
@@ -103,6 +103,9 @@ def mp_lookup():
     }
 
     twfy_response = requests.get(twfy_url, params=twfy_params, timeout=10)
+    print("Constituency:", constituency)
+    print("TWFY status:", twfy_response.status_code)
+    print("TWFY text:", twfy_response.text)
 
     if twfy_response.status_code != 200:
         return jsonify({
